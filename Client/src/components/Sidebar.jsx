@@ -34,7 +34,7 @@ const Sidebar = () => {
     { name: 'Dashboard', href: '/dashboard', icon: LayoutGridIcon },
     role === 'ADMIN'
       ? { name: 'Employees', href: '/employees', icon: UserIcon }
-      : { name: 'Attendance', href: '/attendence', icon: CalendarIcon },
+      : { name: 'Attendance',href: '/attendances',icon:CalendarIcon },
     { name: 'Leave', href: '/leave', icon: FileTextIcon },
     { name: 'PaySlips', href: '/payslips', icon: DollarSignIcon },
     { name: 'Settings', href: '/settings', icon: SettingsIcon },
