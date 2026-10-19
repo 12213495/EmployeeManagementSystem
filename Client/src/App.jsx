@@ -8,7 +8,7 @@ import Dashboard from "./pages/Dashboard";
 import Employees from "./pages/Employees";
 import Leave from "./pages/Leave";
 import Payslip from "./pages/Payslip";
-import Attendence from "./pages/Attendence";
+import Attendances from "./pages/Attendances";
 import Settings from "./pages/Settings";
 import PrintPaySlip from "./pages/PrintPaySlip";
 
@@ -32,7 +32,8 @@ const App = () => {
       <Route path="/employees" element={<Employees />} />
       <Route path="/leave" element={<Leave />} />
       <Route path="/payslip" element={<Payslip />} />
-      <Route path="/Attendence"element={<Attendence />} />
+      <Route path="/attendances"element={<Attendances/>}/>
+      
       <Route path="/settings" element={<Settings />} />
       </Route>
       <Route path="/printpayslip" element={<PrintPaySlip />} />
