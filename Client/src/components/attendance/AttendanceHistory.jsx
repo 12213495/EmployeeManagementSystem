@@ -65,7 +65,7 @@ const AttendanceHistory = ({ history = [] }) => {
                     </td>
 
                   </tr>
-                );
+                )
               })
             )}
           </tbody>
