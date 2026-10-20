@@ -28,13 +28,13 @@ const Sidebar = () => {
     setMobileOpen(false)
   }, [pathname])
 
-  const role ="ADMIN"|| "EMPLOYEE";
+  const role ="EMPLOYEE";
 
   const navItems = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutGridIcon },
     role === 'ADMIN'
       ? { name: 'Employees', href: '/employees', icon: UserIcon }
-      : { name: 'Attendance',href: '/attendances',icon:CalendarIcon },
+      : { name: 'Attendance',href: '/attendance',icon:CalendarIcon },
     { name: 'Leave', href: '/leave', icon: FileTextIcon },
     { name: 'PaySlips', href: '/payslips', icon: DollarSignIcon },
     { name: 'Settings', href: '/settings', icon: SettingsIcon },
