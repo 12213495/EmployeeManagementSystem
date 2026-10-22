@@ -8,7 +8,8 @@ import employeesRouter from "./routes/employeeRoutes.js";
 import profileRouter from "./routes/profileRoutes.js";
 import attendanceRouter from "./routes/attendanceRoutes.js";
 import leaveRouter from "./routes/leaveRouter.js";
-import { getPayslips } from "./controllers/payslipController.js";
+import dashboardRouter from "./routes/dashboardRouter.js";
+import payslipRouter from "./routes/payslipsRoutes.js";
 
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
@@ -26,7 +27,8 @@ app.use("api/employee/",employeesRouter)
 app.use("api/profile/",profileRouter)
 app.use("api/attendance/",attendanceRouter)
 app.use("api/leave/",leaveRouter)
-app.use("api/payslips/",getPayslips)
+app.use("api/payslips/", payslipRouter)
+app.use("api/dashboard/",dashboardRouter)
 
 // Connect Database and Start Server
 try {
