@@ -1,5 +1,10 @@
 import { Router } from "express";
-import {createEmployee,deleteEmployee,getEmployees, updateEmployee,} from "../controllers/routes/employeeRoutes.js";
+import {
+  createEmployee,
+  deleteEmployee,
+  getEmployees,
+  updateEmployee,
+} from "../controllers/employeeController.js";
 import { protect, protectAdmin } from "../middleware/auth.js";
 
 

@@ -1,5 +1,5 @@
 import Attendance from "../modals/Attendance.js";
-import Employee from "../models/Employee.js";
+import Employee from "../modals/Employee.js";
 
 // Clock in/out for employee
 // POST /api/attendance
@@ -83,7 +83,7 @@ export const getAttendance = async (req, res) => {
     .limit(limit);
     return res.json({data: history,employee: {isDeleted: employee.isDeleted,},
 
-        
+
     });
   } catch (error) {
     return res.status(500).json({ error: "Failed to fetch attendance" });

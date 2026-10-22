@@ -1,6 +1,6 @@
 // Login for employee and admin
 
-import User from "../modals/User";
+import User from "../modals/User.js";
 import bcrypt from "bcrypt";
 import jwt from 'jsonwebtoken';
 
