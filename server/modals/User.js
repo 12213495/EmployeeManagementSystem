@@ -12,13 +12,14 @@ const userSchema = new mongoose.Schema(
       required: true,
     },
     role: {
-      type: String, enum: ["ADMIN", "EMPLOYEE"],
+      type: String,
+      enum: ["ADMIN", "EMPLOYEE"],
       default: "EMPLOYEE",
     },
   },
   { timestamps: true }
 );
 
-const User = mongoose.models.User || mongoose.modals("user",userSchemaSchema)
+const User = mongoose.models.User || mongoose.model("User", userSchema);
 
 export default User;

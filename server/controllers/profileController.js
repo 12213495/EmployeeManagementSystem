@@ -1,6 +1,6 @@
 // Get profile
 
-import Employee from "../modals/Employee";
+import Employee from "../modals/Employee.js";
 
 
 // GET /api/profile

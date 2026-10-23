@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { DEPARTMENTS } from "../constants/departments";
+import { DEPARTMENTS } from "../constants/departments.js";
 
 const employeeSchema = new mongoose.Schema({
     userId: {type: mongoose.Schema.Types.ObjectId,
@@ -23,6 +23,6 @@ const employeeSchema = new mongoose.Schema({
 },{ timestamps: true }
 );
 
-const Employee = mongoose.models.Employee || mongoose.modals("employee",employeeSchema)
+const Employee = mongoose.models.Employee || mongoose.model("employee",employeeSchema)
 
 export default Employee;
