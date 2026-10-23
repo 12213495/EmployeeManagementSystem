@@ -1,5 +1,6 @@
 import Attendance from "../modals/Attendance.js";
 import Employee from "../modals/Employee.js";
+import {inngest} from "../inngest/index.js"
 
 // Clock in/out for employee
 // POST /api/attendance
@@ -32,6 +33,14 @@ export const clockInOut = async (req, res) => {
             checkin: now,
             status: isLate ? "LATE" : "PRESENT",
         });
+
+        await inngest.send({
+          name:"employee/check-out",
+          data: {
+            employeeId: employee_.id,
+            attendanceId: attendance_.id,
+          }
+        })
 
         return res.json({ success: true, type: "CHECK_IN", data: attendance });
     }else if(!existing.checkOut){
