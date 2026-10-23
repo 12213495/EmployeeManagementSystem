@@ -2,6 +2,7 @@ import { DEPARTMENTS } from "../constants/departments.js";
 import Attendance from "../modals/Attendance.js";
 import Employee from "../modals/Employee.js";
 import LeaveApplication from "../modals/LeaveApplication.js";
+import Payslip from "../modals/PaySlip.js";
 
 // Get dashboard for employee and admin
 
