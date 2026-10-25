@@ -1,5 +1,6 @@
 import { LockIcon, X, Loader2 } from "lucide-react";
 import React, { useState } from "react";
+import api from "../api/axios";
 
 const ChangePasswordModal = ({ open, onClose }) => {
   const [loading, setLoading] = useState(false);
@@ -7,6 +8,42 @@ const ChangePasswordModal = ({ open, onClose }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const currentPassword = formData.get("currentPassword");
+    const newPassword = formData.get("newPassword");
+
+    setLoading(true);
+    setMessage({ type: "", text: "" });
+
+    try {
+      const { data } = await api.post("/auth/change-password", {
+        currentPassword,
+        newPassword,
+      });
+
+      if (!data.success) {
+        throw new Error(data.error || "Failed to change password");
+      }
+
+      form.reset();
+
+      setMessage({
+        type: "success",
+        text: "Password changed successfully",
+      });
+    } catch (error) {
+      setMessage({
+        type: "error",
+        text:
+          error.response?.data?.error ||
+          error.message ||
+          "Failed to change password",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (!open) return null;
@@ -14,6 +51,7 @@ const ChangePasswordModal = ({ open, onClose }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+
       <div
         className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md animate-fade-in"
         onClick={(e) => e.stopPropagation()}
@@ -23,6 +61,7 @@ const ChangePasswordModal = ({ open, onClose }) => {
             <LockIcon className="w-5 h-5" />
             Change Password
           </h2>
+
           <button
             type="button"
             onClick={onClose}
@@ -60,6 +99,7 @@ const ChangePasswordModal = ({ open, onClose }) => {
               type="password"
               name="currentPassword"
               required
+              disabled={loading}
               className="w-full px-4 py-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
@@ -72,6 +112,7 @@ const ChangePasswordModal = ({ open, onClose }) => {
               type="password"
               name="newPassword"
               required
+              disabled={loading}
               className="w-full px-4 py-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
@@ -80,6 +121,7 @@ const ChangePasswordModal = ({ open, onClose }) => {
             <button
               type="button"
               onClick={onClose}
+              disabled={loading}
               className="btn-secondary flex-1"
             >
               Cancel
@@ -91,7 +133,7 @@ const ChangePasswordModal = ({ open, onClose }) => {
               className="btn-primary flex-1 flex justify-center items-center gap-2"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              Update Password
+              {loading ? "Updating..." : "Update Password"}
             </button>
           </div>
         </form>

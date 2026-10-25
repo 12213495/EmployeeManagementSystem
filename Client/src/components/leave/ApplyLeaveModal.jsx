@@ -1,6 +1,8 @@
 
 import React, { useState } from "react";
 import { X, CalendarDays, Send } from "lucide-react";
+import api from "../../api/axios";
+import toast from "react-hot-toast";
 
 const ApplyLeaveModal = ({ open, onClose, onSuccess }) => {
   const [loading, setLoading] = useState(false);
@@ -55,16 +57,33 @@ const ApplyLeaveModal = ({ open, onClose, onSuccess }) => {
     try {
       setLoading(true);
 
-      // Connect your leave application API here.
-      // This currently validates the form but does not save it.
+      await api.post("/leave", formData);
+
+      toast.success("Leave application submitted successfully.");
+
+      setFormData({
+        type: "CASUAL",
+        startDate: "",
+        endDate: "",
+        reason: "",
+      });
 
       if (onSuccess) {
-        await onSuccess(formData);
+        await onSuccess();
       }
 
       onClose();
     } catch (err) {
-      setError(err.message || "Failed to submit leave request.");
+      console.error("Leave application error:", err);
+
+      const message =
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        err.message ||
+        "Failed to submit leave request.";
+
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -89,7 +108,6 @@ const ApplyLeaveModal = ({ open, onClose, onSuccess }) => {
         className="relative max-h-[90vh] w-full max-w-lg animate-fade-in overflow-y-auto rounded-2xl bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 p-6">
           <div>
             <h2
@@ -106,6 +124,7 @@ const ApplyLeaveModal = ({ open, onClose, onSuccess }) => {
           <button
             type="button"
             onClick={onClose}
+            disabled={loading}
             className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
             aria-label="Close modal"
           >
@@ -113,7 +132,6 @@ const ApplyLeaveModal = ({ open, onClose, onSuccess }) => {
           </button>
         </div>
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-5 p-6">
           <div>
             <label htmlFor="type" className={labelClass}>
@@ -201,7 +219,6 @@ const ApplyLeaveModal = ({ open, onClose, onSuccess }) => {
             </p>
           )}
 
-          {/* Footer */}
           <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
             <button
               type="button"

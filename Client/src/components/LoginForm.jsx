@@ -1,21 +1,45 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeftIcon, Eye, EyeOff, Mail, Lock } from "lucide-react";
-import LoginLeftSide from "./LoginLeftSide";
 
-const LoginForm = () => {
+import LoginLeftSide from "./LoginLeftSide";
+import { useAuth } from "../context/AuthContext";
+import toast from "react-hot-toast";
+
+const LoginForm = ({ role, title, subtitle }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setLoading(true);
 
-    console.log("Email:", email);
-    console.log("Password:", password);
+    try {
+      await login(email, password, role);
+      toast.success("Login successful!");
+      navigate("/dashboard");
+    } catch (error) {
+      console.error("Login error:", error);
 
-    // Add your login API request here
+      const message =
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        error.message ||
+        "Login failed. Please try again.";
+
+      setError(message);
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -33,15 +57,14 @@ const LoginForm = () => {
           </Link>
 
           <h1 className="text-3xl font-bold text-slate-800 mb-2">
-            Welcome Back
+            {title || "Welcome Back"}
           </h1>
 
           <p className="text-slate-500 mb-8">
-            Please enter your details to sign in.
+            {subtitle || "Please enter your details to sign in."}
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Email */}
             <div>
               <label
                 htmlFor="email"
@@ -69,7 +92,6 @@ const LoginForm = () => {
               </div>
             </div>
 
-            {/* Password */}
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label
@@ -115,7 +137,12 @@ const LoginForm = () => {
               </div>
             </div>
 
-            {/* Remember me */}
+            {error && (
+              <p className="text-sm text-red-600" role="alert">
+                {error}
+              </p>
+            )}
+
             <div className="flex items-center gap-2">
               <input
                 id="remember"
@@ -127,12 +154,12 @@ const LoginForm = () => {
               </label>
             </div>
 
-            {/* Login button */}
             <button
               type="submit"
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition-colors shadow-sm"
+              disabled={loading}
+              className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-lg transition-colors shadow-sm"
             >
-              Sign In
+              {loading ? "Signing In..." : "Sign In"}
             </button>
           </form>
 

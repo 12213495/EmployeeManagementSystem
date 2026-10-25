@@ -1,17 +1,34 @@
+
 import { Check, Loader2, X } from "lucide-react";
 import React, { useState } from "react";
 import { format } from "date-fns";
+import { toast } from "react-hot-toast";
+import api from "../../api/axios";
 
 const LeaveHistory = ({ leaves, isAdmin, onUpdate }) => {
   const [processing, setProcessing] = useState(null);
 
   const handleStatusUpdate = async (id, status) => {
-    setProcessing(id);
+    try {
+      setProcessing(id);
+
+      await api.patch(`/leave/${id}`, { status });
+
+      toast.success(`Leave ${status.toLowerCase()} successfully`);
+
+      await onUpdate();
+    } catch (error) {
+      toast.error(
+        error.response?.data?.error || "Failed to update leave status"
+      );
+    } finally {
+      setProcessing(null);
+    }
   };
 
   return (
     <div className="card overflow-hidden">
-      <div className="overflow-x-auto ">
+      <div className="overflow-x-auto">
         <table className="table-modern">
           <thead>
             <tr>
@@ -23,10 +40,14 @@ const LeaveHistory = ({ leaves, isAdmin, onUpdate }) => {
               {isAdmin && <th className="text-center">Actions</th>}
             </tr>
           </thead>
+
           <tbody>
             {leaves.length === 0 ? (
               <tr>
-                <td colSpan={isAdmin ? 6 : 5} className="text-center py-12">
+                <td
+                  colSpan={isAdmin ? 6 : 5}
+                  className="text-center text-sm text-slate-400"
+                >
                   No leave application found
                 </td>
               </tr>
@@ -35,7 +56,7 @@ const LeaveHistory = ({ leaves, isAdmin, onUpdate }) => {
                 <tr key={leave._id || leave.id}>
                   {isAdmin && (
                     <td className="text-slate-900">
-                      {leave.employee?.firstName}
+                      {leave.employee?.firstName}{" "}
                       {leave.employee?.lastName}
                     </td>
                   )}
@@ -77,6 +98,7 @@ const LeaveHistory = ({ leaves, isAdmin, onUpdate }) => {
                       {leave.status === "PENDING" && (
                         <div className="flex justify-center gap-2">
                           <button
+                            type="button"
                             disabled={!!processing}
                             onClick={() =>
                               handleStatusUpdate(
@@ -84,29 +106,30 @@ const LeaveHistory = ({ leaves, isAdmin, onUpdate }) => {
                                 "APPROVED"
                               )
                             }
-                            className="p-1.5 rounded-md bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-colors"
+                            className="rounded-md bg-emerald-50 p-1.5 text-emerald-600 transition-colors hover:bg-emerald-100"
                           >
                             {processing === (leave._id || leave.id) ? (
-                              <Loader2 className="w-4 h-4 animate-spin" />
+                              <Loader2 className="h-4 w-4 animate-spin" />
                             ) : (
-                              <Check className="w-4 h-4" />
+                              <Check className="h-4 w-4" />
                             )}
                           </button>
 
                           <button
+                            type="button"
+                            disabled={!!processing}
                             onClick={() =>
                               handleStatusUpdate(
                                 leave._id || leave.id,
                                 "REJECTED"
                               )
                             }
-                            disabled={!!processing}
-                            className="p-1.5 rounded-md bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors"
+                            className="rounded-md bg-rose-50 p-1.5 text-rose-600 transition-colors hover:bg-rose-100"
                           >
                             {processing === (leave._id || leave.id) ? (
-                              <Loader2 className="w-4 h-4 animate-spin" />
+                              <Loader2 className="h-4 w-4 animate-spin" />
                             ) : (
-                              <X className="w-4 h-4" />
+                              <X className="h-4 w-4" />
                             )}
                           </button>
                         </div>
