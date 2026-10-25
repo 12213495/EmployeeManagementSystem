@@ -1,3 +1,4 @@
+
 import { Inngest } from "inngest";
 import Attendance from "../modals/Attendance.js";
 import Employee from "../modals/Employee.js";
@@ -19,7 +20,7 @@ const autoCheckOut = inngest.createFunction(
 
     await step.sleep("wait-for-the-9-hours", "9h");
 
-    let attendance = await step.run("get-attendance", () =>
+    const attendance = await step.run("get-attendance", () =>
       Attendance.findById(attendanceId).lean()
     );
 
@@ -100,7 +101,7 @@ const leaveApplicationRemainder = inngest.createFunction(
   }
 );
 
-// Attendance reminder cron: 11:30 AM IST, Monday to Saturday
+// Attendance reminder cron: 9:30 AM, Monday to Saturday
 const attendanceReminderCron = inngest.createFunction(
   {
     id: "attendance-reminder-cron",
