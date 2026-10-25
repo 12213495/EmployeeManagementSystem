@@ -104,7 +104,7 @@ const leaveApplicationRemainder = inngest.createFunction(
 const attendanceReminderCron = inngest.createFunction(
   {
     id: "attendance-reminder-cron",
-    triggers: [cron("TZ=Asia/Kolkata 30 9 * * 1-6")],
+    triggers: [{ cron: "30 9 * * 1-6" }],
   },
   async ({ step }) => {
     const today = await step.run("get-today-date", () => {
