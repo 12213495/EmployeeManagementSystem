@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
-import { dummyLeaveData } from "../assets/assets";
+import { toast } from "react-hot-toast";
 import Loading from "../components/Loading";
 import {
   PalmtreeIcon,
@@ -10,21 +10,43 @@ import {
 } from "lucide-react";
 import LeaveHistory from "../components/leave/LeaveHistory";
 import ApplyLeaveModal from "../components/leave/ApplyLeaveModal";
+import { useAuth } from "../context/AuthContext";
+import api from "../api/axios";
 
 const Leave = () => {
+  const { user } = useAuth();
   const [leaves, setLeaves] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [isDeleted, setIsDeleted] = useState(false);
 
-  const isAdmin = false;
+  const isAdmin =
+    user?.role === "ADMIN" || user?.role_type === "ADMIN";
 
-  const fetchLeaves = useCallback(() => {
-    setLeaves(dummyLeaveData);
-    setTimeout(() => {
-      setLoading(false);
-    }, 1000);
-  }, []);
+  const fetchLeaves = useCallback(async () => {
+  try {
+    setLoading(true);
+
+    const res = await api.get("/leave");
+
+    setLeaves(res.data.data || []);
+
+    if (res.data.employee?.isDeleted) {
+      setIsDeleted(true);
+    }
+  } catch (error) {
+    console.error(
+      "Fetch leave applications error:",
+      error.response?.data || error.message
+    );
+
+    toast.error(
+      error.response?.data?.error || "Failed to fetch leave applications"
+    );
+  } finally {
+    setLoading(false);
+  }
+}, []);
 
   useEffect(() => {
     fetchLeaves();
@@ -118,9 +140,14 @@ const Leave = () => {
         isAdmin={isAdmin}
         onUpdate={fetchLeaves}
       />
-      <ApplyLeaveModal open={showModal} onClose={()=> setShowModal(false)} onSuccess={fetchLeaves}/>
+
+      <ApplyLeaveModal
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        onSuccess={fetchLeaves}
+      />
     </div>
-  )
-}
+  );
+};
 
 export default Leave;

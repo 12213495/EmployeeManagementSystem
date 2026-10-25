@@ -1,9 +1,11 @@
+
 import { useCallback, useEffect, useState } from "react";
-import { dummyAttendanceData } from "../assets/assets";
+import { toast } from "react-hot-toast";
 import Loading from "../components/Loading";
 import CheckInButton from "../components/attendance/CheckInButton";
 import AttendanceStats from "../components/attendance/AttendanceStats";
 import AttendanceHistory from "../components/attendance/AttendanceHistory";
+import api from "../api/axios";
 
 const Attendance = () => {
   const [history, setHistory] = useState([]);
@@ -11,10 +13,25 @@ const Attendance = () => {
   const [isDeleted, setIsDeleted] = useState(false);
 
   const fetchData = useCallback(async () => {
-    setHistory(dummyAttendanceData);
-    setTimeout(() => {
+    try {
+      const res = await api.get("/attendance");
+      const json = res.data;
+
+      setHistory(json.data || []);
+      setIsDeleted(Boolean(json.employee?.isDeleted));
+    } catch (error) {
+      console.error(
+        "Fetch attendance error:",
+        error.response?.data || error.message
+      );
+
+      toast.error(
+        error.response?.data?.error ||
+          "Failed to fetch attendance records"
+      );
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   }, []);
 
   useEffect(() => {
@@ -27,7 +44,8 @@ const Attendance = () => {
   today.setHours(0, 0, 0, 0);
 
   const todayRecord = history.find(
-    (r) => new Date(r.date).toDateString() === today.toDateString()
+    (record) =>
+      new Date(record.date).toDateString() === today.toDateString()
   );
 
   return (
@@ -40,9 +58,9 @@ const Attendance = () => {
       </div>
 
       {isDeleted ? (
-        <div className="mb-8 p-6 bg-rose-50 border border-rose-200 rounded-2xl text-center">
-          You can no longer clock in or out because your employee records have
-          been marked as deleted.
+        <div className="mb-8 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center">
+          You can no longer clock in or out because your employee records
+          have been marked as deleted.
         </div>
       ) : (
         <div className="mb-8">
@@ -52,7 +70,8 @@ const Attendance = () => {
           />
         </div>
       )}
-      <AttendanceStats history={history}/>
+
+      <AttendanceStats history={history} />
       <AttendanceHistory history={history} />
     </div>
   );

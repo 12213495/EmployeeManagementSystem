@@ -1,6 +1,8 @@
 
 import React from "react";
 import { Trash2Icon, PencilIcon } from "lucide-react";
+import api from "../api/axios";
+import toast from "react-hot-toast";
 
 const EmployeeCard = ({ employee, onDelete, onEdit }) => {
   const handleDelete = async () => {
@@ -10,8 +12,19 @@ const EmployeeCard = ({ employee, onDelete, onEdit }) => {
 
     if (!confirmed) return;
 
-    if (onDelete) {
-      await onDelete(employee.id);
+    try {
+      await api.delete(`/employees/${employee.id}`);
+
+      toast.success("Employee deleted successfully");
+
+      if (onDelete) {
+        await onDelete();
+      }
+    } catch (error) {
+      console.error("Failed to delete employee:", error);
+      toast.error(
+        error.response?.data?.error || "Failed to delete employee"
+      );
     }
   };
 
@@ -76,7 +89,7 @@ const EmployeeCard = ({ employee, onDelete, onEdit }) => {
         </p>
       </div>
     </div>
-  )
-}
+  );
+};
 
 export default EmployeeCard;

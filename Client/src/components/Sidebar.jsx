@@ -13,14 +13,20 @@ import {
   UserIcon,
   XIcon
 } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
+import api from '../api/axios'
 
 const Sidebar = () => {
   const { pathname } = useLocation()
   const [userName, setUserName] = useState('')
   const [mobileOpen, setMobileOpen] = useState(false)
 
+  const {user, loading, logout}= useAuth()
+
   useEffect(() => {
-    setUserName(dummyProfileData.firstName + ' ' + dummyProfileData.lastName)
+    api.get("/profile").then(({data})=>{
+      if(data.firstName) setUserName(`${data.firstName} ${data.lastName ||""} `.trim());
+    })
   }, [])
 
   // Close mobile sidebar on route change
@@ -28,7 +34,7 @@ const Sidebar = () => {
     setMobileOpen(false)
   }, [pathname])
 
-  const role ="EMPLOYEE";
+  const role =user?.role;
 
   const navItems = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutGridIcon },
@@ -42,6 +48,7 @@ const Sidebar = () => {
   ]
 
   const handleLogout=()=>{
+    logout()
     window.location.href ="/login"
   }
 

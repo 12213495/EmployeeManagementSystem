@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 const GeneratePayslipForm = ({
@@ -17,6 +16,7 @@ const GeneratePayslipForm = ({
   });
 
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -44,7 +44,7 @@ const GeneratePayslipForm = ({
       maximumFractionDigits: 2,
     }).format(amount);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
 
@@ -59,6 +59,7 @@ const GeneratePayslipForm = ({
     }
 
     if (
+      formData.basicSalary.trim() === "" ||
       !Number.isFinite(basicSalary) ||
       basicSalary <= 0 ||
       !Number.isFinite(allowances) ||
@@ -77,10 +78,33 @@ const GeneratePayslipForm = ({
       return;
     }
 
-    // Do not create or save a payslip record.
-    // Notify the parent only so it can close the form.
-    if (typeof onSubmit === "function") {
-      onSubmit();
+    if (typeof onSubmit !== "function") {
+      setError("Unable to generate payslip. Please try again.");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+
+      await onSubmit({
+        employeeId: formData.employeeId,
+        month: Number(formData.month),
+        year: Number(formData.year),
+        basicSalary,
+        allowances: allowances + bonus,
+        bonus,
+        deductions,
+        grossSalary,
+        netSalary,
+      });
+    } catch (submitError) {
+      setError(
+        submitError?.response?.data?.error ||
+          submitError?.message ||
+          "Failed to generate payslip."
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -91,8 +115,7 @@ const GeneratePayslipForm = ({
       </h2>
 
       <p className="text-sm text-slate-500 mb-6">
-        Enter salary details. Submitting this form will not save
-        or add a payslip record.
+        Enter salary details to generate a payslip.
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-5">
@@ -120,9 +143,7 @@ const GeneratePayslipForm = ({
                 value={employee._id ?? employee.id}
               >
                 {`${employee.firstName ?? ""} ${employee.lastName ?? ""}`.trim()}
-                {employee.employeeId
-                  ? ` (${employee.employeeId})`
-                  : ""}
+                {employee.employeeId ? ` (${employee.employeeId})` : ""}
               </option>
             ))}
           </select>
@@ -299,13 +320,18 @@ const GeneratePayslipForm = ({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50"
+            disabled={submitting}
+            className="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
             Cancel
           </button>
 
-          <button type="submit" className="btn-primary">
-            Generate Payslip
+          <button
+            type="submit"
+            disabled={submitting}
+            className="btn-primary disabled:opacity-50"
+          >
+            {submitting ? "Generating..." : "Generate Payslip"}
           </button>
         </div>
       </form>

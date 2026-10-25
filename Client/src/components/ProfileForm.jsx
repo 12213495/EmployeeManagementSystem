@@ -1,6 +1,6 @@
-
 import React, { useState } from "react";
 import { User, Loader2, Save } from "lucide-react";
+import api from "../api/axios";
 
 const ProfileForm = ({ initialData, onSuccess }) => {
   const [loading, setLoading] = useState(false);
@@ -9,13 +9,33 @@ const ProfileForm = ({ initialData, onSuccess }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    setLoading(true);
+    setError("");
+    setMessage("");
+
+    const formData = new FormData(e.currentTarget);
+
+    try {
+      await api.put("/profile", {
+        bio: formData.get("bio"),
+      });
+
+      setMessage("Profile updated successfully");
+      onSuccess?.();
+    } catch (err) {
+      setError(
+        err.response?.data?.error ||
+          err.response?.data?.message ||
+          err.message
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="card p-5 sm:p-6 mb-6"
-    >
+    <form onSubmit={handleSubmit} className="card p-5 sm:p-6 mb-6">
       <h2 className="text-base font-medium text-slate-900 mb-6 pb-4 border-b border-slate-100 flex items-center gap-2">
         <User className="w-5 h-5" />
         Public Profile
@@ -28,6 +48,12 @@ const ProfileForm = ({ initialData, onSuccess }) => {
         </div>
       )}
 
+      {error && (
+        <div className="bg-rose-50 text-rose-700 p-4 rounded-xl text-sm border border-rose-200 mb-6">
+          {error}
+        </div>
+      )}
+
       <div className="space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -36,7 +62,7 @@ const ProfileForm = ({ initialData, onSuccess }) => {
             </label>
             <input
               disabled
-              value={`${initialData.firstName} ${initialData.lastName}`}
+              value={`${initialData.firstName || ""} ${initialData.lastName || ""}`}
               className="w-full px-4 py-3 bg-slate-50 text-slate-400 border border-slate-200 rounded-lg cursor-not-allowed"
             />
           </div>
@@ -47,7 +73,7 @@ const ProfileForm = ({ initialData, onSuccess }) => {
             </label>
             <input
               disabled
-              value={initialData.email}
+              value={initialData.email || ""}
               className="w-full px-4 py-3 bg-slate-50 text-slate-400 border border-slate-200 rounded-lg cursor-not-allowed"
             />
           </div>
@@ -58,7 +84,7 @@ const ProfileForm = ({ initialData, onSuccess }) => {
             </label>
             <input
               disabled
-              value={initialData.position}
+              value={initialData.position || ""}
               className="w-full px-4 py-3 bg-slate-50 text-slate-400 border border-slate-200 rounded-lg cursor-not-allowed"
             />
           </div>
@@ -73,7 +99,7 @@ const ProfileForm = ({ initialData, onSuccess }) => {
             defaultValue={initialData.bio || ""}
             placeholder="Write a brief bio..."
             rows={4}
-            disabled={initialData.isDeleted}
+            disabled={initialData.isDeleted || loading}
             className={`w-full px-4 py-3 border border-slate-200 rounded-lg resize-none ${
               initialData.isDeleted
                 ? "bg-slate-50 text-slate-400 cursor-not-allowed"
@@ -106,7 +132,7 @@ const ProfileForm = ({ initialData, onSuccess }) => {
               ) : (
                 <Save className="w-4 h-4" />
               )}
-              Save Changes
+              {loading ? "Saving..." : "Save Changes"}
             </button>
           </div>
         )}
