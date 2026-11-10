@@ -36,11 +36,12 @@ app.use("/api/inngest", serve({ client: inngest, functions }));
 // Connect Database and Start Server
 try {
   await connectDB();
-
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-  });
+  if (!process.env.VERCEL) {
+    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+  }
 } catch (error) {
   console.error("Server startup failed:", error.message);
   process.exit(1);
 }
+
+export default app;
