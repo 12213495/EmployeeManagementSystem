@@ -161,17 +161,19 @@ const LoginForm = ({ role, title, subtitle }) => {
             >
               {loading ? "Signing In..." : "Sign In"}
             </button>
-          </form>
+                    </form>
 
-          <p className="text-center text-sm text-slate-500 mt-8">
-            Don't have an account?{" "}
-            <Link
-              to="/register"
-              className="text-blue-600 font-medium hover:text-blue-700"
-            >
-              Sign up
-            </Link>
-          </p>
+          {role === "employee" && (
+            <p className="text-center text-sm text-slate-500 mt-8">
+              Don't have an account?{" "}
+              <Link
+                to="/register"
+                className="text-blue-600 font-medium hover:text-blue-700"
+              >
+                Sign up
+              </Link>
+            </p>
+          )}
         </div>
       </div>
     </div>
@@ -179,3 +181,5 @@ const LoginForm = ({ role, title, subtitle }) => {
 };
 
 export default LoginForm;
+
+         
